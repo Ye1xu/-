@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#7f1830">
   <title>民大寻路 · 校园地点导航</title>
-  <link rel="stylesheet" href="./css/styles.css?v=20261214-2">
+  <link rel="stylesheet" href="./css/styles.css?v=20261221-3">
 </head>
 <body>
   <div class="ambient ambient--one" aria-hidden="true"></div>
@@ -106,6 +106,7 @@
           ></svg>
 
           <div class="map-scrim" aria-hidden="true"></div>
+          <div class="map-message-layer" id="campusMessageLayer" aria-label="校园地图留言"></div>
 
         </div>
 
@@ -119,21 +120,10 @@
               aria-label="崇礼楼楼层矢量地图"
             ></svg>
             <div class="floor-wash" aria-hidden="true"></div>
+            <div class="map-message-layer map-message-layer--floor" id="floorMessageLayer" aria-label="楼层地图留言"></div>
             <div class="floor-loading" id="floorLoading">
               <span></span>
               <p>正在载入楼层</p>
-            </div>
-          </div>
-
-          <div class="room-detail" id="roomDetail" hidden>
-            <button class="room-detail__close" id="closeRoomDetail" type="button" aria-label="关闭房间详情">×</button>
-            <p class="room-detail__floor" id="roomDetailFloor">1F · 崇礼楼</p>
-            <div class="room-detail__number" id="roomDetailNumber">101</div>
-            <h3 id="roomDetailName">光学信息处理实验室（一）</h3>
-            <div class="room-detail__placeholder">
-              <span>部门</span><strong>待补充</strong>
-              <span>办事事项</span><strong>待补充</strong>
-              <span>开放时间</span><strong>待补充</strong>
             </div>
           </div>
 
@@ -144,6 +134,24 @@
             </div>
             <span>点击房间号码查看位置</span>
           </div>
+
+          <div class="room-detail" id="roomDetail" hidden>
+            <button class="room-detail__close" id="closeRoomDetail" type="button" aria-label="关闭房间详情">×</button>
+            <p class="room-detail__floor" id="roomDetailFloor">1F · 崇礼楼</p>
+            <div class="room-detail__number" id="roomDetailNumber">101</div>
+            <h3 id="roomDetailName">光学信息处理实验室（一）</h3>
+            <button class="room-detail__message" id="roomMessageButton" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 6.5h14v9H10l-4.5 3v-3H5z"></path>
+              </svg>
+              <span id="roomMessageButtonText">给这个房间留言</span>
+            </button>
+            <div class="room-detail__placeholder">
+              <span>部门</span><strong>待补充</strong>
+              <span>办事事项</span><strong>待补充</strong>
+              <span>开放时间</span><strong>待补充</strong>
+            </div>
+          </div>
         </div>
 
         <div class="map-zoom-controls" aria-label="地图缩放控制">
@@ -151,11 +159,23 @@
           <button id="zoomReset" type="button" aria-label="还原地图">⌖</button>
           <button id="zoomOut" type="button" aria-label="缩小地图">−</button>
         </div>
+
+        <div class="message-pick-banner" id="messagePickBanner" role="status" hidden>
+          <span class="message-pick-banner__icon" aria-hidden="true">＋</span>
+          <span id="messagePickHint">轻点地图选择留言位置</span>
+          <button id="cancelMessagePick" type="button">取消</button>
+        </div>
       </div>
 
       <div class="map-actions">
         <button class="text-button" id="backToCampus" type="button" hidden>
           <span aria-hidden="true">←</span> 返回校园地图
+        </button>
+        <button class="text-button message-action" id="messageAction" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 6.5h14v9H10l-4.5 3v-3H5z"></path>
+          </svg>
+          <span id="messageActionText">写留言</span>
         </button>
         <button class="text-button text-button--ghost" id="resetView" type="button">
           <span aria-hidden="true">⌖</span> 重置视图
@@ -163,6 +183,88 @@
       </div>
     </section>
   </main>
+
+  <div class="message-scrim" id="messageScrim" hidden></div>
+  <section
+    class="message-drawer"
+    id="messageDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="messageDrawerTitle"
+    hidden
+  >
+    <header class="message-drawer__header">
+      <div>
+        <span class="micro-label" id="messageDrawerKicker">地点留言</span>
+        <h3 id="messageDrawerTitle">大家在这里留下的提醒</h3>
+      </div>
+      <button class="message-drawer__close" id="closeMessageDrawer" type="button" aria-label="关闭留言面板">×</button>
+    </header>
+
+    <div class="message-drawer__body">
+      <div id="messageListView">
+        <p class="message-list-summary" id="messageListSummary"></p>
+        <div class="message-list" id="messageList"></div>
+        <button class="message-add-another" id="messageAddAnother" type="button">
+          <span aria-hidden="true">＋</span>
+          <span>也在这里留一句</span>
+        </button>
+      </div>
+
+      <form class="message-compose" id="messageForm" novalidate hidden>
+        <div class="message-compose__location">
+          <span class="message-compose__pin" aria-hidden="true"></span>
+          <div>
+            <small>留言位置</small>
+            <strong id="messageComposeLocation">崇礼楼 · 2F · 209</strong>
+          </div>
+        </div>
+
+        <fieldset class="message-categories">
+          <legend>这是一条什么留言？</legend>
+          <div class="message-category-options">
+            <label><input type="radio" name="messageCategory" value="找路经验" checked><span>找路经验</span></label>
+            <label><input type="radio" name="messageCategory" value="通行提醒"><span>通行提醒</span></label>
+            <label><input type="radio" name="messageCategory" value="开放时间"><span>开放时间</span></label>
+            <label><input type="radio" name="messageCategory" value="校园生活"><span>校园生活</span></label>
+          </div>
+        </fieldset>
+
+        <label class="message-field" for="messageContent">
+          <span class="message-field__label">
+            想告诉后来的人什么？
+            <small id="messageCharacterCount">0 / 80</small>
+          </span>
+          <textarea
+            id="messageContent"
+            name="content"
+            rows="4"
+            maxlength="80"
+            placeholder="例如：东侧楼梯下午会锁，去 209 建议走中间楼梯。"
+            required
+          ></textarea>
+        </label>
+
+        <label class="message-field message-field--expiry" for="messageExpiry">
+          <span class="message-field__label">信息有效期</span>
+          <select id="messageExpiry" name="expiresInDays">
+            <option value="">长期有效</option>
+            <option value="1">1 天内有效</option>
+            <option value="7">7 天内有效</option>
+            <option value="30">30 天内有效</option>
+          </select>
+        </label>
+
+        <p class="message-form-error" id="messageFormError" role="alert" hidden></p>
+        <p class="message-compose__privacy">将以自动生成的匿名昵称发布，所有访客都能看到。请勿填写个人联系方式。</p>
+
+        <div class="message-compose__actions">
+          <button class="message-button message-button--ghost" id="cancelMessageCompose" type="button">返回</button>
+          <button class="message-button message-button--primary" id="submitMessage" type="submit">发布留言</button>
+        </div>
+      </form>
+    </div>
+  </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -177,6 +279,7 @@
     </button>
   </template>
 
-  <script src="./js/app.js?v=20261214-2" defer></script>
+  <script src="./js/messages.js?v=20261221-5" defer></script>
+  <script src="./js/app.js?v=20261221-4" defer></script>
 </body>
 </html>

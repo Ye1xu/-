@@ -13,6 +13,7 @@ const state = {
 const elements = {
   homeCrumb: document.querySelector("#homeCrumb"),
   buildingCrumb: document.querySelector("#buildingCrumb"),
+  contextIntro: document.querySelector(".context-intro"),
   contextEyebrow: document.querySelector("#contextEyebrow"),
   contextTitle: document.querySelector("#contextTitle"),
   contextDescription: document.querySelector("#contextDescription"),
@@ -175,6 +176,7 @@ function attachMapNavigation(svg, contentSelector, maxScale = 4) {
     content.style.transformOrigin = "0 0";
     content.style.transform = `translate(${controller.x}px, ${controller.y}px) scale(${controller.scale})`;
     svg.classList.toggle("is-zoomed", controller.scale > 1.01);
+    svg.dispatchEvent(new CustomEvent("mapviewchange"));
   }
 
   function reset() {
@@ -286,7 +288,7 @@ function attachMapNavigation(svg, contentSelector, maxScale = 4) {
     (event) => {
       if (!controller.moved) return;
       event.preventDefault();
-      event.stopPropagation();
+      event.stopImmediatePropagation();
       controller.moved = false;
     },
     true
@@ -351,6 +353,7 @@ async function initializePage() {
   await renderCampusMap();
   bindEvents();
   updateContext("campus");
+  await loadMessagesForView();
   applyDeepLink();
 }
 
@@ -792,6 +795,8 @@ function renderFloorSwitcher() {
     button.addEventListener("click", () => setFloor(floor.level));
     elements.floorSwitcher.append(button);
   });
+
+  updateMessageFloorBadges();
 }
 
 function bindEvents() {
@@ -927,6 +932,7 @@ function updateContext(view) {
 function setView(view) {
   state.view = view;
   const isBuilding = view === "building";
+  elements.contextIntro.hidden = isBuilding;
 
   if (isBuilding) {
     elements.campusView.hidden = true;
@@ -957,6 +963,7 @@ function setView(view) {
 async function enterBuilding(options = {}) {
   clearSearch();
   clearRoomSelection();
+  leaveMessageMode();
   setView("building");
   elements.floorSwitcher.hidden = false;
 
@@ -975,8 +982,10 @@ async function enterBuilding(options = {}) {
 function goToCampus() {
   clearSearch();
   clearRoomSelection();
+  leaveMessageMode();
   resetMapTransform(elements.campusSvg);
   setView("campus");
+  loadMessagesForView();
 }
 
 async function setFloor(level, options = {}) {
@@ -988,6 +997,7 @@ async function setFloor(level, options = {}) {
     return;
   }
 
+  leaveMessageMode();
   state.switchingFloor = true;
   state.currentFloor = floor.level;
   clearRoomSelection();
@@ -999,6 +1009,7 @@ async function setFloor(level, options = {}) {
   try {
     await renderFloorMap(floor);
     elements.floorGuideText.textContent = `${floor.label} 共 ${floor.rooms.length} 个房间点位`;
+    await loadMessagesForView();
   } catch (error) {
     console.error(error);
     showToast("楼层矢量图绘制失败，请检查 JSON 数据");
@@ -1287,6 +1298,7 @@ async function selectRoom(roomId, options = {}) {
   elements.roomDetailNumber.textContent = roomResult.number;
   elements.roomDetailName.textContent = getRoomName(roomResult);
   elements.roomDetail.hidden = false;
+  updateRoomMessageButton();
   elements.roomDetail.style.animation = "none";
   void elements.roomDetail.offsetWidth;
   elements.roomDetail.style.animation = "";
@@ -1306,6 +1318,7 @@ async function selectRoom(roomId, options = {}) {
 function clearRoomSelection() {
   state.selectedRoomId = null;
   elements.roomDetail.hidden = true;
+  updateRoomMessageButton();
   elements.floorSvg.querySelectorAll(".room-node.is-selected").forEach((marker) => {
     marker.classList.remove("is-selected");
   });
@@ -1474,4 +1487,5 @@ async function bootstrap() {
   }
 }
 
+initializeMessageFeature();
 bootstrap();
