@@ -1,0 +1,97 @@
+{
+  "university": "中央民族大学",
+  "title": "民大寻路",
+  "quickSearches": [
+    "物理实验",
+    "电路",
+    "纳米",
+    "3D打印",
+    "教师休息室",
+    "大数据"
+  ],
+  "buildings": [
+    {
+      "id": "chongli",
+      "name": "崇礼楼",
+      "englishName": "CHONGLI BUILDING",
+      "zone": "教学科研区",
+      "enabled": true,
+      "floors": 5,
+      "data": "./data/chongli.json"
+    }
+  ],
+  "map": {
+    "width": 1536,
+    "height": 1260,
+    "baseSvg": "./assets/campus-map-base.svg",
+    "baseHeight": 1193,
+    "zones": [],
+    "roads": [],
+    "boundaries": [],
+    "areas": [],
+    "buildings": [
+      {
+        "id": "chongli",
+        "name": "崇礼楼",
+        "x": 1018,
+        "y": 676,
+        "w": 105,
+        "h": 88,
+        "kind": "teaching",
+        "enabled": true
+      }
+    ],
+    "gates": [],
+    "labels": [
+      {"text": "民族苑路", "x": 610, "y": 72, "kind": "street"},
+      {"text": "民族苑路", "x": 1060, "y": 72, "kind": "street"},
+      {"text": "魏各庄路", "x": 470, "y": 1188, "kind": "street"},
+      {"text": "魏各庄路", "x": 1050, "y": 1188, "kind": "street"},
+      {"text": "教师公寓", "x": 390, "y": 260, "kind": "zone"},
+      {"text": "北体育场", "x": 737, "y": 225, "kind": "venue"},
+      {"text": "综合体育馆", "x": 835, "y": 224, "kind": "zone"},
+      {"text": "教学楼", "x": 1100, "y": 230, "kind": "zone"},
+      {"text": "图书馆", "x": 943, "y": 333, "kind": "place"},
+      {"text": "智慧中心", "x": 851, "y": 395, "kind": "place"},
+      {"text": "致远楼", "x": 1172, "y": 342, "kind": "place"},
+      {"text": "博文楼", "x": 1172, "y": 460, "kind": "place"},
+      {"text": "博雅楼", "x": 1040, "y": 519, "kind": "place"},
+      {"text": "明德楼", "x": 1047, "y": 629, "kind": "place"},
+      {"text": "教学楼", "x": 1174, "y": 724, "kind": "place"},
+      {"text": "学生活动中心", "x": 730, "y": 660, "kind": "place", "lines": ["学生活动", "中心"]},
+      {"text": "日新楼", "x": 872, "y": 660, "kind": "place"},
+      {"text": "聚雅餐厅", "x": 389, "y": 562, "kind": "place"},
+      {"text": "荟贤餐厅", "x": 389, "y": 666, "kind": "place"},
+      {"text": "校医室", "x": 568, "y": 665, "kind": "place"},
+      {"text": "静园", "x": 266, "y": 704, "kind": "zone"},
+      {"text": "综合楼", "x": 960, "y": 790, "kind": "place"},
+      {"text": "大礼堂", "x": 1102, "y": 1018, "kind": "place"},
+      {"text": "校医院", "x": 453, "y": 1062, "kind": "place"},
+      {"text": "南体育场", "x": 452, "y": 875, "kind": "venue"},
+      {"text": "排球场", "x": 596, "y": 800, "kind": "venue"},
+      {"text": "篮球场", "x": 596, "y": 880, "kind": "venue"},
+      {"text": "排球场", "x": 596, "y": 980, "kind": "venue"},
+      {"text": "网球场", "x": 704, "y": 855, "kind": "venue"},
+      {"text": "运动中心", "x": 700, "y": 1012, "kind": "venue", "lines": ["运动", "中心"]},
+      {"text": "小足球场", "x": 812, "y": 1028, "kind": "venue"},
+      {"text": "北门", "x": 934, "y": 82, "kind": "gate"},
+      {"text": "南门", "x": 950, "y": 1140, "kind": "gate"},
+      {"text": "共美路", "x": 300, "y": 427, "kind": "road"},
+      {"text": "共美路", "x": 525, "y": 390, "kind": "road", "rotate": -18},
+      {"text": "进步大道", "x": 474, "y": 622, "kind": "road", "rotate": 90},
+      {"text": "复兴大道", "x": 657, "y": 625, "kind": "road", "rotate": 90},
+      {"text": "知行路", "x": 852, "y": 770, "kind": "road"},
+      {"text": "团结大道", "x": 940, "y": 630, "kind": "road", "rotate": 90},
+      {"text": "求知路", "x": 1300, "y": 605, "kind": "road", "rotate": 90},
+      {"text": "预留用地", "x": 1322, "y": 620, "kind": "reserve", "lines": ["预留", "用地"]}
+    ],
+    "legend": [
+      {"kind": "teaching", "label": "教学科研区"},
+      {"kind": "sports", "label": "体育运动区"},
+      {"kind": "residence", "label": "学生公寓区"},
+      {"kind": "dining", "label": "食堂区"},
+      {"kind": "hospital", "label": "校医院"},
+      {"kind": "boundary", "label": "红线内为校区使用区域"}
+    ]
+  }
+}

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7f1830">
+  <title>民大寻路 · 校园地点导航</title>
+  <link rel="stylesheet" href="./css/styles.css?v=20261214-2">
+</head>
+<body>
+  <div class="ambient ambient--one" aria-hidden="true"></div>
+  <div class="ambient ambient--two" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="返回校园总览">
+      <span class="brand__mark">寻</span>
+      <span>
+        <strong>民大寻路</strong>
+        <small>CAMPUS WAYFINDING</small>
+      </span>
+    </a>
+
+    <nav class="breadcrumb" aria-label="当前位置">
+      <button id="homeCrumb" type="button">校园总览</button>
+      <span>/</span>
+      <span id="buildingCrumb">崇礼楼</span>
+    </nav>
+
+    <div class="topbar__status">
+      <span class="status-dot"></span>
+      <span>地点数据演示版</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="context-panel">
+      <section class="context-intro">
+        <p class="eyebrow" id="contextEyebrow">MINZU UNIVERSITY OF CHINA</p>
+        <h1 id="contextTitle">从校园地图，<br>找到要去的地方。</h1>
+        <p id="contextDescription">
+          点击地图中的可进入楼栋，逐层查看房间位置。当前已接入崇礼楼 1F—5F。
+        </p>
+      </section>
+
+      <section class="search-section" aria-label="地点搜索">
+        <label class="search-label" for="searchInput">关键词搜索</label>
+        <div class="search-box" id="searchBox">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m16.2 16.2 4.2 4.2"></path>
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            autocomplete="off"
+            placeholder="输入房间号或名称，如 203、物理"
+            aria-controls="searchResults"
+            aria-expanded="false"
+          >
+          <kbd>/</kbd>
+        </div>
+        <div class="search-results" id="searchResults" role="listbox" aria-label="搜索结果"></div>
+
+        <div class="quick-searches" id="quickSearches" aria-label="快捷搜索"></div>
+      </section>
+
+      <section class="context-card" id="contextCard">
+        <div class="context-card__top">
+          <span class="context-card__icon" id="contextIcon">校</span>
+          <div>
+            <span class="micro-label" id="contextCardLabel">可用范围</span>
+            <strong id="contextCardTitle">校园总览</strong>
+          </div>
+        </div>
+        <p id="contextCardBody">当前演示仅开放崇礼楼。楼内数据来自现有房间标识牌和 1F—5F 疏散平面图。</p>
+        <div class="fact-row" id="factRow">
+          <div><strong>1</strong><span>可进入楼栋</span></div>
+          <div><strong>5</strong><span>楼层</span></div>
+          <div><strong>128</strong><span>房间点位</span></div>
+        </div>
+      </section>
+
+      <p class="data-note">
+        说明：房间名称与位置为演示数据；没有采集到名称的房间暂以房号显示。
+      </p>
+    </aside>
+
+    <section class="map-stage" aria-label="地图交互区">
+      <div class="map-toolbar">
+        <div>
+          <span class="toolbar-kicker" id="viewKicker">CAMPUS MAP</span>
+          <h2 id="viewTitle">校园地图</h2>
+        </div>
+
+        <div class="floor-switcher" id="floorSwitcher" aria-label="楼层切换" hidden></div>
+      </div>
+
+      <div class="map-card" id="mapCard">
+        <div class="view-campus" id="campusView">
+          <svg
+            id="campusSvg"
+            class="campus-svg"
+            viewBox="0 0 1200 820"
+            role="img"
+            aria-label="中央民族大学校园矢量地图"
+          ></svg>
+
+          <div class="map-scrim" aria-hidden="true"></div>
+
+        </div>
+
+        <div class="view-building" id="buildingView" hidden>
+          <div class="floor-image-wrap" id="floorImageWrap">
+            <svg
+              id="floorSvg"
+              class="floor-svg"
+              viewBox="0 0 1000 700"
+              role="img"
+              aria-label="崇礼楼楼层矢量地图"
+            ></svg>
+            <div class="floor-wash" aria-hidden="true"></div>
+            <div class="floor-loading" id="floorLoading">
+              <span></span>
+              <p>正在载入楼层</p>
+            </div>
+          </div>
+
+          <div class="room-detail" id="roomDetail" hidden>
+            <button class="room-detail__close" id="closeRoomDetail" type="button" aria-label="关闭房间详情">×</button>
+            <p class="room-detail__floor" id="roomDetailFloor">1F · 崇礼楼</p>
+            <div class="room-detail__number" id="roomDetailNumber">101</div>
+            <h3 id="roomDetailName">光学信息处理实验室（一）</h3>
+            <div class="room-detail__placeholder">
+              <span>部门</span><strong>待补充</strong>
+              <span>办事事项</span><strong>待补充</strong>
+              <span>开放时间</span><strong>待补充</strong>
+            </div>
+          </div>
+
+          <div class="floor-guide">
+            <div>
+              <span class="floor-guide__dot"></span>
+              <span id="floorGuideText">1F 共 19 个房间点位</span>
+            </div>
+            <span>点击房间号码查看位置</span>
+          </div>
+        </div>
+
+        <div class="map-zoom-controls" aria-label="地图缩放控制">
+          <button id="zoomIn" type="button" aria-label="放大地图">+</button>
+          <button id="zoomReset" type="button" aria-label="还原地图">⌖</button>
+          <button id="zoomOut" type="button" aria-label="缩小地图">−</button>
+        </div>
+      </div>
+
+      <div class="map-actions">
+        <button class="text-button" id="backToCampus" type="button" hidden>
+          <span aria-hidden="true">←</span> 返回校园地图
+        </button>
+        <button class="text-button text-button--ghost" id="resetView" type="button">
+          <span aria-hidden="true">⌖</span> 重置视图
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <template id="searchResultTemplate">
+    <button class="search-result" type="button" role="option">
+      <span class="search-result__number"></span>
+      <span class="search-result__copy">
+        <strong></strong>
+        <small></small>
+      </span>
+      <span class="search-result__arrow" aria-hidden="true">↗</span>
+    </button>
+  </template>
+
+  <script src="./js/app.js?v=20261214-2" defer></script>
+</body>
+</html>
